@@ -1,0 +1,28 @@
+name: Build MenuBridge Dylib
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Lay ma nguon
+        uses: actions/checkout@v4
+
+      - name: Bien dich MenuBridge.dylib
+        run: |
+          clang -dynamiclib -arch arm64 -arch arm64e \
+            -isysroot "$(xcrun --sdk iphoneos --show-sdk-path)" \
+            -miphoneos-version-min=14.0 -fobjc-arc \
+            -framework Foundation -framework UIKit -framework WebKit \
+            -o MenuBridge.dylib MenuBridge.m
+
+      - name: Xuat file dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: MenuBridge-dylib
+          path: MenuBridge.dylib
