@@ -15,8 +15,12 @@ jobs:
 
       - name: Bien dich nhanh bang clang
         run: |
+          MAC_SDK="$(xcrun --sdk macosx --show-sdk-path)"
+          IOS_SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
+          cp "$MAC_SDK/usr/include/mach/mach_vm.h" /tmp/mach_vm.h
           clang -dynamiclib -arch arm64 -arch arm64e \
-            -isysroot "$(xcrun --sdk iphoneos --show-sdk-path)" \
+            -isysroot "$IOS_SDK" \
+            -include /tmp/mach_vm.h \
             -miphoneos-version-min=14.0 -fobjc-arc \
             -framework Foundation -framework UIKit -framework WebKit \
             -o MenuBridge.dylib MenuBridge.m
