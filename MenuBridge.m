@@ -92,26 +92,26 @@ static BOOL MBWrite(uint64_t addr, const void *data, size_t len)
     uint64_t start = addr & ~(page - 1);
     uint64_t end   = (addr + len + page - 1) & ~(page - 1);
 
-    // Cho phép ghi + COW trên page chứa code
-    mach_vm_protect(mach_task_self(),
-                    (mach_vm_address_t)start,
-                    (mach_vm_size_t)(end - start),
-                    FALSE,
-                    VM_PROT_READ | VM_PROT_WRITE | VM_PROT_EXECUTE | VM_PROT_COPY);
+        // Cho phép ghi + COW trên page chứa code
+    vm_protect(mach_task_self(),
+               (vm_address_t)start,
+               (vm_size_t)(end - start),
+               FALSE,
+               VM_PROT_READ | VM_PROT_WRITE | VM_PROT_EXECUTE | VM_PROT_COPY);
 
-    kern_return_t kr = mach_vm_write(mach_task_self(),
-                                     (mach_vm_address_t)addr,
-                                     (vm_offset_t)(uintptr_t)data,
-                                     (mach_msg_type_number_t)len);
+    kern_return_t kr = vm_write(mach_task_self(),
+                                (vm_address_t)addr,
+                                (vm_offset_t)(uintptr_t)data,
+                                (mach_msg_type_number_t)len);
 
     if (kr != KERN_SUCCESS) {
         // thử lần nữa sau khi set RWX không COW
-        mach_vm_protect(mach_task_self(),
-                        (mach_vm_address_t)start,
-                        (mach_vm_size_t)(end - start),
-                        FALSE,
-                        VM_PROT_READ | VM_PROT_WRITE | VM_PROT_EXECUTE);
-        kr = mach_vm_write(mach_task_self(),
+        vm_protect(mach_task_self(),
+                   (vm_address_t)start,
+                   (vm_size_t)(end - start),
+                   FALSE,
+                   VM_PROT_READ | VM_PROT_WRITE | VM_PROT_EXECUTE);
+ mach_vm_write(mach_task_self(),
                            (mach_vm_address_t)addr,
                            (vm_offset_t)(uintptr_t)data,
                            (mach_msg_type_number_t)len);
