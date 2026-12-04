@@ -7,15 +7,25 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/theos/theos:latest
+    runs-on: macos-14
 
     steps:
       - name: Lay ma nguon
         uses: actions/checkout@v4
 
+      - name: Cai dat Theos tren macOS
+        run: |
+          brew install ldid xz
+          HOST="github.com"
+          git clone --recursive "https://${HOST}/theos/theos.git" "$HOME/theos"
+          curl -L "https://${HOST}/theos/sdks/archive/refs/heads/master.zip" -o sdks.zip
+          unzip -q sdks.zip
+          mv sdks-master/*.sdk "$HOME/theos/sdks/"
+          rm -rf sdks.zip sdks-master
+
       - name: Bien dich ra dylib
+        env:
+          THEOS: /Users/runner/theos
         run: |
           make clean package
 
