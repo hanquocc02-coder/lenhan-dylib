@@ -7,32 +7,22 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-15-intel
 
     steps:
       - name: Lay ma nguon
         uses: actions/checkout@v4
 
-      - name: Cai dat Theos tren macOS
+      - name: Bien dich nhanh bang clang
         run: |
-          brew install ldid xz
-          HOST="github.com"
-          git clone --recursive "https://${HOST}/theos/theos.git" "$HOME/theos"
-          curl -L "https://${HOST}/theos/sdks/archive/refs/heads/master.zip" -o sdks.zip
-          unzip -q sdks.zip
-          mv sdks-master/*.sdk "$HOME/theos/sdks/"
-          rm -rf sdks.zip sdks-master
-
-      - name: Bien dich ra dylib
-        env:
-          THEOS: /Users/runner/theos
-        run: |
-          make clean package
+          clang -dynamiclib -arch arm64 -arch arm64e \
+            -isysroot "$(xcrun --sdk iphoneos --show-sdk-path)" \
+            -miphoneos-version-min=14.0 -fobjc-arc \
+            -framework Foundation -framework UIKit -framework WebKit \
+            -o MenuBridge.dylib MenuBridge.m
 
       - name: Xuat file dylib
         uses: actions/upload-artifact@v4
         with:
           name: MenuBridge-dylib
-          path: |
-            .theos/obj/debug/*.dylib
-            packages/*.deb
+          path: MenuBridge.dylib
