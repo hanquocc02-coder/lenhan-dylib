@@ -17,10 +17,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y fakeroot zip unzip curl git clang lld
-          git clone --recursive https://github.com $HOME/theos
-          curl -L https://github.com -o sdks.zip
+          HOST="github.com"
+          git clone --recursive "https://${HOST}/theos/theos.git" "$HOME/theos"
+          curl -L "https://${HOST}/theos/sdks/archive/refs/heads/master.zip" -o sdks.zip
           unzip -q sdks.zip
-          mv sdks-master/*.sdk $HOME/theos/sdks/
+          mv sdks-master/*.sdk "$HOME/theos/sdks/"
           rm -rf sdks.zip sdks-master
 
       - name: Bien dich ra dylib
