@@ -7,22 +7,32 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
 
     steps:
       - name: Lay ma nguon
         uses: actions/checkout@v4
 
-      - name: Bien dich MenuBridge.dylib
+      - name: Cai dat moi truong Theos
         run: |
-          clang -dynamiclib -arch arm64 -arch arm64e \
-            -isysroot "$(xcrun --sdk iphoneos --show-sdk-path)" \
-            -miphoneos-version-min=14.0 -fobjc-arc \
-            -framework Foundation -framework UIKit -framework WebKit \
-            -o MenuBridge.dylib MenuBridge.m
+          sudo apt-get update
+          sudo apt-get install -y fakeroot zip unzip curl git clang lld
+          git clone --recursive https://github.com $HOME/theos
+          curl -L https://github.com -o sdks.zip
+          unzip -q sdks.zip
+          mv sdks-master/*.sdk $HOME/theos/sdks/
+          rm -rf sdks.zip sdks-master
+
+      - name: Bien dich ra dylib
+        env:
+          THEOS: /home/runner/theos
+        run: |
+          make clean package
 
       - name: Xuat file dylib
         uses: actions/upload-artifact@v4
         with:
           name: MenuBridge-dylib
-          path: MenuBridge.dylib
+          path: |
+            .theos/obj/debug/*.dylib
+            packages/*.deb
